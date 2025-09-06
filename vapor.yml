@@ -1,0 +1,66 @@
+id: 71720
+name: Public-Portal
+environments:
+    production:
+        storage: public-portal-production
+        database: public-portal-production
+        cache: public-portal-production
+        timeout: 180
+        memory: 3008
+        queue-memory: 2048
+        cli-memory: 2048
+        queue-database-session-persist: true
+        queue-timeout: 900
+        tmp-storage: 1024
+        cli-tmp-storage: 512
+        queue-tmp-storage: 10240
+        queues: true
+        runtime: docker
+        build:
+            - 'COMPOSER_MIRROR_PATH_REPOS=1 composer install --no-dev'
+            - 'php artisan event:cache'
+            - 'yarn && yarn build && rm -rf node_modules'
+        deploy:
+            - 'php artisan migrate --force'
+    staging:
+        storage: public-portal-staging2
+        database: public-portal-staging
+        cache: public-portal-staging
+        timeout: 180
+        memory: 2048
+        queue-memory: 1024
+        cli-memory: 1024
+        queue-database-session-persist: true
+        queue-timeout: 900
+        tmp-storage: 1024
+        cli-tmp-storage: 512
+        queue-tmp-storage: 10240
+        queues: true
+        runtime: docker
+        build:
+            - 'COMPOSER_MIRROR_PATH_REPOS=1 composer install --no-dev'
+            - 'php artisan event:cache'
+            - 'yarn && yarn build && rm -rf node_modules'
+        deploy:
+            - 'php artisan migrate --force'
+    develop:
+        storage: public-portal-develop
+        database: public-portal-develop
+        cache: public-portal-develop
+        timeout: 180
+        memory: 2048
+        queue-memory: 1024
+        cli-memory: 1024
+        queue-database-session-persist: true
+        queue-timeout: 900
+        tmp-storage: 1024
+        cli-tmp-storage: 512
+        queue-tmp-storage: 10240
+        queues: true
+        runtime: docker
+        build:
+            - 'COMPOSER_MIRROR_PATH_REPOS=1 composer install --no-dev'
+            - 'php artisan event:cache'
+            - 'yarn && yarn build && rm -rf node_modules'
+        deploy:
+            - 'php artisan migrate --force'

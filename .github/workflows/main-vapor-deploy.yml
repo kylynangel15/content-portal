@@ -1,0 +1,36 @@
+name: Deploy to Vapor Production
+on:
+  push:
+    branches: [main-vapor]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.3
+          tools: composer:v2
+          coverage: none
+      - name: Setup nova
+        run: composer config http-basic.nova.laravel.com ${{ secrets.NOVA_4_EMAIL }} ${{ secrets.NOVA_4_LICENCE }}
+      - name: Setup PDF Parser
+        run: composer config http-basic.github.com ${{ secrets.PDF_PARSER_USERNAME }} ${{ secrets.PDF_PARSER_PASSWORD }}
+      - name: Require Vapor CLI
+        run: composer global require laravel/vapor-cli
+      - name: Install Project Dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+      - name: Setup Nodejs and npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Yarn
+        run: npm install -g yarn
+      - name: npm Install
+        run: npm install
+      - name: Deploy Environment
+        run: vapor deploy production
+        env:
+          VAPOR_API_TOKEN: ${{ secrets.VAPOR_API_TOKEN }}
